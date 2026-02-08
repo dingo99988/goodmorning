@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>早安圖生成器｜Good Morning Maker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#f7f8ff;
+      --bg2:#fff7f2;
+      --panel:rgba(255,255,255,.72);
+      --panel2:rgba(255,255,255,.52);
+      --text:#0b1020;
+      --muted:#58637a;
+      --line:rgba(15,20,35,.10);
+      --shadow: 0 18px 50px rgba(12, 18, 40, .12);
+      --shadow2: 0 10px 26px rgba(12, 18, 40, .10);
+
+      --brand:#2a64ff;
+      --brand2:#6a44ff;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Noto Sans TC", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 10%, #ffd7e7 0%, transparent 55%),
+        radial-gradient(1000px 650px at 90% 20%, #d9e7ff 0%, transparent 60%),
+        radial-gradient(1100px 700px at 40% 100%, #fff0d7 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    .topbar{
+      max-width:1240px;
+      margin:0 auto;
+      padding:18px 18px 0;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .titleWrap{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: radial-gradient(circle at 30% 30%, #fff 0%, #ffe1ef 45%, #d8e6ff 100%);
+      box-shadow: var(--shadow2);
+      display:flex;align-items:center;justify-content:center;
+      font-size:22px;
+      user-select:none;
+    }
+    h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.3px;
+    }
+    .sub{
+      margin-top:6px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.6);
+      box-shadow: var(--shadow2);
+      font-size:12px;
+      color:rgba(15,20,35,.78);
+      user-select:none;
+    }
+
+    .wrap{
+      max-width:1240px;
+      margin:0 auto;
+      padding:14px 18px 28px;
+      display:grid;
+      grid-template-columns: 460px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 1040px){
+      .wrap{grid-template-columns:1fr;}
+    }
+
+    .card{
+      border:1px solid var(--line);
+      background:var(--panel);
+      border-radius:20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding:14px;
+    }
+
+    .steps{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin:10px 0 4px;
+    }
+    .step{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.55);
+      border-radius:16px;
+      padding:10px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      box-shadow: var(--shadow2);
+    }
+    .num{
+      width:26px;height:26px;border-radius:10px;
+      background:rgba(42,100,255,.14);
+      border:1px solid rgba(42,100,255,.22);
+      color:#1d3dbb;
+      font-weight:800;
+      display:flex;align-items:center;justify-content:center;
+      flex:0 0 auto;
+      margin-top:1px;
+    }
+    .step b{display:block;font-size:13px;margin-bottom:2px}
+    .step span{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+
+    .sectionTitle{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .sectionTitle h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.2px;
+    }
+    .status{
+      font-size:12px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.65);
+      color:rgba(15,20,35,.75);
+      user-select:none;
+    }
+    .status.ok{
+      border-color: rgba(34,197,94,.25);
+      background: rgba(34,197,94,.10);
+      color: #0e6b32;
+      font-weight:700;
+    }
+    .status.warn{
+      border-color: rgba(245,158,11,.25);
+      background: rgba(245,158,11,.10);
+      color: #7a4a00;
+      font-weight:700;
+    }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:10px 0 8px;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.55);
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: var(--shadow2);
+      display:inline-flex;align-items:center;gap:8px;
+      color:rgba(15,20,35,.78);
+    }
+    .tab.active{
+      border-color: rgba(42,100,255,.28);
+      background: rgba(42,100,255,.12);
+      color:#1936ad;
+      font-weight:800;
+    }
+
+    .panel{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.55);
+      border-radius:18px;
+      padding:12px;
+      box-shadow: var(--shadow2);
+    }
+    .panel + .panel{margin-top:10px;}
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:10px 0 6px;
+    }
+    input, select, textarea{
+      width:100%;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.75);
+      color:var(--text);
+      padding:10px 10px;
+      outline:none;
+    }
+    textarea{
+      min-height:92px;
+      resize:vertical;
+      line-height:1.5;
+    }
+    input[type="file"]{padding:9px}
+    input[type="range"]{
+      padding:0;
+      height:34px;
+      background:transparent;
+      border:none;
+    }
+
+    .row{display:grid;grid-template-columns:1fr 1fr; gap:10px;}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr; gap:10px;}
+    @media (max-width: 520px){
+      .row,.row3{grid-template-columns:1fr;}
+    }
+
+    .check{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.70);
+    }
+    .check input{width:auto}
+    .check span{font-size:12px;color:rgba(15,20,35,.78)}
+
+    .btnRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    button{
+      border:none;
+      border-radius:14px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:800;
+      color:white;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: var(--shadow2);
+    }
+    button.secondary{
+      background: rgba(20,26,46,.85);
+    }
+    button.ghost{
+      background: rgba(255,255,255,.70);
+      color: rgba(15,20,35,.85);
+      border: 1px solid var(--line);
+    }
+    button.danger{
+      background: linear-gradient(135deg, #ff3b5c, #ff7a3b);
+    }
+    button:active{transform:translateY(1px)}
+
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.55;
+    }
+
+    /* Preview area */
+    .previewCard{
+      position:sticky;
+      top:12px;
+    }
+    @media (max-width: 1040px){
+      .previewCard{position:static;}
+    }
+    .previewHead{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.65);
+      box-shadow: var(--shadow2);
+      font-size:12px;
+      color:rgba(15,20,35,.76);
+      user-select:none;
+    }
+
+    .canvasWrap{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.55);
+      border-radius:20px;
+      padding:12px;
+      box-shadow: var(--shadow2);
+    }
+    canvas{
+      width:100%;
+      height:auto;
+      border-radius:16px;
+      background:#0a0a0a;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: 0 18px 50px rgba(12, 18, 40, .16);
+      touch-action:none; /* 讓拖曳更穩 */
+    }
+    .tiny{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .linklike{
+      color:#1d3dbb;
+      text-decoration:underline;
+      cursor:pointer;
+      user-select:none;
+      font-weight:700;
+    }
+
+    /* Stickers */
+    .stickerGrid{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap:8px;
+      margin-top:8px;
+    }
+    @media (max-width: 520px){
+      .stickerGrid{grid-template-columns: repeat(6, 1fr);}
+    }
+    .stickerBtn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.75);
+      border-radius:14px;
+      padding:10px 0;
+      cursor:pointer;
+      font-size:20px;
+      box-shadow: var(--shadow2);
+    }
+    .stickerBtn:active{ transform: translateY(1px); }
+
+    .stickerPanel{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.60);
+      border-radius:18px;
+      padding:12px;
+      box-shadow: var(--shadow2);
+    }
+    .stickerHint{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(15,20,35,.18);
+      background:rgba(255,255,255,.55);
+      font-size:12px;
+      color:rgba(15,20,35,.78);
+    }
+    .miniRow3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 520px){
+      .miniRow3{grid-template-columns:1fr;}
+    }
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      background:rgba(15,20,35,.92);
+      color:white;
+      padding:10px 12px;
+      border-radius:14px;
+      box-shadow: 0 18px 50px rgba(12,18,40,.22);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:12px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      max-width: min(520px, calc(100% - 24px));
+      line-height:1.45;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(-2px);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="titleWrap">
+      <div class="logo">☀️</div>
+      <div>
+        <h1>早安圖生成器｜Good Morning Maker</h1>
+        <div class="sub">
+          做法超簡單：選背景 → 打字 → 加貼紙 → 下載 PNG。<br>
+          （純前端，可直接放 GitHub Pages；不需要後端）
+        </div>
+
+        <div class="steps">
+          <div class="step"><div class="num">1</div><div><b>選背景</b><span>模板或上傳照片，再加柔光。</span></div></div>
+          <div class="step"><div class="num">2</div><div><b>輸入文字</b><span>主標/祝福/署名，版型一鍵切。</span></div></div>
+          <div class="step"><div class="num">3</div><div><b>加貼紙</b><span>點貼紙加入，直接在圖上拖曳。</span></div></div>
+          <div class="step"><div class="num">4</div><div><b>下載</b><span>一鍵存 PNG，IG/LINE 直接用。</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge">✅ 自動存草稿　·　✅ 可匯入匯出 JSON　·　✅ 貼紙可拖曳</div>
+  </div>
+
+  <div class="wrap">
+    <!-- Left controls -->
+    <div class="card">
+      <div class="sectionTitle">
+        <h2>控制面板</h2>
+        <div id="saveStatus" class="status">草稿未變更</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="bg">🖼️ 背景</div>
+        <div class="tab" data-tab="text">✍️ 文字</div>
+        <div class="tab" data-tab="sticker">✨ 貼紙</div>
+        <div class="tab" data-tab="export">📦 匯入匯出</div>
+      </div>
+
+      <!-- BG -->
+      <div class="panel" data-panel="bg">
+        <div class="row">
+          <div>
+            <label>尺寸</label>
+            <select id="size">
+              <option value="1080x1080" selected>IG 正方形 1080×1080</option>
+              <option value="1080x1350">IG 4:5 1080×1350</option>
+              <option value="1200x630">橫幅 1200×630（分享預覽）</option>
+            </select>
+          </div>
+          <div>
+            <label>背景模板</label>
+            <select id="bgPreset">
+              <option value="sunrise1" selected>日出柔光</option>
+              <option value="sunrise2">蜜桃天空</option>
+              <option value="sunrise3">金色晨光</option>
+              <option value="calm1">溫柔霧藍</option>
+              <option value="matcha">抹茶晨霧</option>
+              <option value="night2day">夜到晨（漸變）</option>
+            </select>
+          </div>
+        </div>
+
+        <label>上傳背景照片（可選）</label>
+        <input id="bgUpload" type="file" accept="image/*" />
+
+        <div class="row">
+          <div class="check">
+            <input id="bgTintOn" type="checkbox" checked />
+            <span>加柔光濾鏡（讓字更清楚）</span>
+          </div>
+          <div>
+            <label>濾鏡強度</label>
+            <input id="bgTint" type="range" min="0" max="100" value="38" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="check">
+            <input id="vignetteOn" type="checkbox" checked />
+            <span>暗角（讓文字更浮出）</span>
+          </div>
+          <div>
+            <label>暗角強度</label>
+            <input id="vignette" type="range" min="0" max="100" value="35" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="check">
+            <input id="decorOn" type="checkbox" checked />
+            <span>光點裝飾</span>
+          </div>
+          <button id="rerollDecor" class="ghost" type="button">🔄 重抽光點</button>
+        </div>
+
+        <div class="hint">提示：照片上字看不清 → 把「柔光濾鏡」調高一點，再開暗角。</div>
+      </div>
+
+      <!-- TEXT -->
+      <div class="panel" data-panel="text" style="display:none">
+        <label>主標題</label>
+        <input id="title" value="早安 ☀️" placeholder="例如：早安 ☀️" />
+
+        <label>祝福文字（副標）</label>
+        <textarea id="subtitle" placeholder="例如：願你今天順利、心情像陽光一樣亮。">願你今天順利、心情像陽光一樣亮。</textarea>
+
+        <div class="row">
+          <div>
+            <label>署名/小字（可空）</label>
+            <input id="footer" value="— dingo99988" placeholder="例如：— dingo99988" />
+          </div>
+          <div>
+            <label>小貼詞（可空）</label>
+            <input id="emojiText" value="🌼✨☕" placeholder="例如：🌼✨☕" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>版型</label>
+            <select id="layout">
+              <option value="top">上方</option>
+              <option value="center" selected>置中</option>
+              <option value="bottom">下方</option>
+            </select>
+          </div>
+          <div>
+            <label>上下微調</label>
+            <input id="yOffset" type="range" min="-220" max="220" value="0" />
+          </div>
+        </div>
+
+        <div class="row3">
+          <div>
+            <label>字體</label>
+            <select id="font">
+              <option value="sans" selected>黑體（Noto Sans TC）</option>
+              <option value="serif">明體（Noto Serif TC）</option>
+              <option value="system">系統字體</option>
+            </select>
+          </div>
+          <div>
+            <label>主標大小</label>
+            <input id="titleSize" type="range" min="48" max="140" value="96" />
+          </div>
+          <div>
+            <label>副標大小</label>
+            <input id="subSize" type="range" min="22" max="56" value="34" />
+          </div>
+        </div>
+
+        <div class="row3">
+          <div>
+            <label>文字顏色</label>
+            <select id="textColor">
+              <option value="#ffffff" selected>白</option>
+              <option value="#0b1020">黑</option>
+              <option value="#ffe38a">暖金</option>
+              <option value="#cfe0ff">淡藍</option>
+              <option value="#ffd1dc">粉</option>
+            </select>
+          </div>
+          <div>
+            <label>描邊</label>
+            <input id="stroke" type="range" min="0" max="14" value="8" />
+          </div>
+          <div class="check">
+            <input id="shadowOn" type="checkbox" checked />
+            <span>陰影</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="check">
+            <input id="dateOn" type="checkbox" checked />
+            <span>顯示日期</span>
+          </div>
+          <button id="randomQuote" class="ghost" type="button">🎲 隨機一句</button>
+        </div>
+
+        <div class="hint">小技巧：主標短一點更好看；副標 1～3 行最剛好。</div>
+      </div>
+
+      <!-- STICKER -->
+      <div class="panel" data-panel="sticker" style="display:none">
+        <div class="row">
+          <div class="check">
+            <input id="stickersOn" type="checkbox" checked />
+            <span>啟用貼紙（點一下加入）</span>
+          </div>
+          <button id="clearStickers" class="ghost" type="button">🧹 清空貼紙</button>
+        </div>
+
+        <label>貼紙庫（點一下加入）</label>
+        <div class="stickerGrid" id="stickerGrid"></div>
+
+        <label>上傳貼紙 PNG（可選，建議透明背景）</label>
+        <input id="stickerUpload" type="file" accept="image/*" />
+
+        <div class="stickerPanel" style="margin-top:10px">
+          <div class="pill">操作：在右邊圖上「拖曳」貼紙；點到貼紙後可調大小/旋轉。</div>
+          <div id="stickerHint" class="stickerHint">目前未選取貼紙（點貼紙或點圖上的貼紙）</div>
+
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label>大小</label>
+              <input id="stickerSize" type="range" min="3" max="40" value="14" />
+            </div>
+            <div>
+              <label>旋轉</label>
+              <input id="stickerRot" type="range" min="-180" max="180" value="0" />
+            </div>
+          </div>
+
+          <div class="miniRow3">
+            <button id="duplicateSticker" class="secondary" type="button">📄 複製</button>
+            <button id="bringForward" class="secondary" type="button">⬆️ 上移</button>
+            <button id="deleteSticker" class="danger" type="button">🗑️ 刪除</button>
+          </div>
+
+          <div class="hint">提示：手機也能拖曳貼紙；想貼更準可以先把大小調小再移動。</div>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="panel" data-panel="export" style="display:none">
+        <div class="btnRow">
+          <button id="downloadBtn" type="button">⬇️ 下載 PNG</button>
+          <button id="resetAll" class="secondary" type="button">🧽 全部重設</button>
+        </div>
+
+        <div class="btnRow">
+          <button id="exportBtn" class="ghost" type="button">📦 匯出設定 JSON</button>
+          <button id="importBtn" class="ghost" type="button">📥 匯入設定 JSON</button>
+        </div>
+
+        <div class="hint">
+          • 自動存草稿已開啟（存在瀏覽器內）。<br>
+          • 如果你用「圖片貼紙/照片」很多，localStorage 可能存不下：建議用「匯出 JSON」備份。
+        </div>
+      </div>
+    </div>
+
+    <!-- Right preview -->
+    <div class="card previewCard">
+      <div class="previewHead">
+        <div class="pill" id="liveInfo">預覽：IG 正方形 1080×1080</div>
+        <div class="actions">
+          <button id="quickDownload" type="button">⬇️ 下載 PNG</button>
+          <button id="quickClear" class="secondary" type="button">清空</button>
+        </div>
+      </div>
+
+      <div class="canvasWrap">
+        <canvas id="cv"></canvas>
+        <div class="tiny">
+          <span>小提示：點到貼紙會出現選取框（虛線）。</span>
+          <span class="linklike" id="openHelp">看操作小抄</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cv = $('cv');
+  const ctx = cv.getContext('2d');
+
+  const DRAFT_KEY = 'goodmorning_maker_v2';
+  const saveStatus = $('saveStatus');
+  const liveInfo = $('liveInfo');
+  const toastEl = $('toast');
+
+  // background image
+  let bgImg = null;
+  let bgDataUrl = null;
+
+  // decor seed
+  let decorSeed = Math.floor(Math.random()*1e9);
+
+  // stickers
+  const STICKER_PRESETS = [
+    "🌼","🌻","🌷","🌸","🍀","🌿","☕️",
+    "🥐","🍞","🥛","🍯","🍋","🍊","🍓",
+    "🌞","🌤️","🌈","✨","⭐️","💛","❤️",
+    "🫶","🐥","🐰","🕊️","💐","🎈","📌"
+  ];
+  let stickers = []; // {type, value, dataUrl, img, xRel, yRel, sizeRel, rotDeg, aspect}
+  let selectedSticker = -1;
+  let draggingSticker = false;
+  let dragOffset = {dx:0, dy:0};
+
+  // quotes
+  const QUOTES = [
+    "願你今天一切順利，心情像陽光一樣亮。",
+    "早安！慢慢來也沒關係，你正在變得更好。",
+    "今天也要記得：你已經很努力了。",
+    "把自己照顧好，就是今天最重要的事。",
+    "祝你有好消息、有好運氣、有好心情。",
+    "今天的你，比昨天更靠近理想一點點。",
+    "早安 ☀️ 願你溫柔，也被溫柔對待。",
+    "別急，先呼吸，先喝水，先把今天過好。",
+    "願你今天遇見好事，躲過壞事。",
+    "一切都會慢慢變好的，早安。"
+  ];
+
+  // ---------- UI helpers ----------
+  let toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+
+  function setStatus(text, type){
+    saveStatus.textContent = text;
+    saveStatus.classList.remove('ok','warn');
+    if (type) saveStatus.classList.add(type);
+  }
+
+  // Tabs
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const panels = Array.from(document.querySelectorAll('[data-panel]'));
+  tabs.forEach(t => {
+    t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const key = t.dataset.tab;
+      panels.forEach(p => {
+        p.style.display = (p.dataset.panel === key) ? 'block' : 'none';
+      });
+    });
+  });
+
+  $('openHelp').addEventListener('click', () => {
+    toast("小抄：1選背景 2輸入字 3加貼紙(可拖) 4下載PNG");
+  });
+
+  // ---------- Draft (autosave) ----------
+  let saveTimer = null;
+  function markDirty(){
+    setStatus('草稿未儲存', 'warn');
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try{
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(getDraft()));
+        setStatus('草稿已自動儲存', 'ok');
+      }catch(e){
+        setStatus('草稿儲存失敗（圖片可能太大）', 'warn');
+      }
+    }, 450);
+  }
+
+  function getDraft(){
+    return {
+      size: $('size').value,
+      bgPreset: $('bgPreset').value,
+      bgTintOn: $('bgTintOn').checked,
+      bgTint: $('bgTint').value,
+      vignetteOn: $('vignetteOn').checked,
+      vignette: $('vignette').value,
+      decorOn: $('decorOn').checked,
+      decorSeed,
+
+      title: $('title').value,
+      subtitle: $('subtitle').value,
+      footer: $('footer').value,
+      emojiText: $('emojiText').value,
+      layout: $('layout').value,
+      yOffset: $('yOffset').value,
+      font: $('font').value,
+      titleSize: $('titleSize').value,
+      subSize: $('subSize').value,
+      textColor: $('textColor').value,
+      stroke: $('stroke').value,
+      shadowOn: $('shadowOn').checked,
+      dateOn: $('dateOn').checked,
+
+      stickersOn: $('stickersOn').checked,
+      stickers: stickers.map(s => ({
+        type:s.type,
+        value:s.value || null,
+        dataUrl:s.dataUrl || null,
+        xRel:s.xRel, yRel:s.yRel,
+        sizeRel:s.sizeRel,
+        rotDeg:s.rotDeg,
+        aspect:s.aspect || 1
+      })),
+
+      bgDataUrl: bgDataUrl || null
+    };
+  }
+
+  function applyDraft(d){
+    $('size').value = d.size ?? '1080x1080';
+    $('bgPreset').value = d.bgPreset ?? 'sunrise1';
+    $('bgTintOn').checked = (d.bgTintOn ?? true);
+    $('bgTint').value = d.bgTint ?? '38';
+    $('vignetteOn').checked = (d.vignetteOn ?? true);
+    $('vignette').value = d.vignette ?? '35';
+    $('decorOn').checked = (d.decorOn ?? true);
+    decorSeed = d.decorSeed ?? Math.floor(Math.random()*1e9);
+
+    $('title').value = d.title ?? '早安 ☀️';
+    $('subtitle').value = d.subtitle ?? '';
+    $('footer').value = d.footer ?? '';
+    $('emojiText').value = d.emojiText ?? '';
+    $('layout').value = d.layout ?? 'center';
+    $('yOffset').value = d.yOffset ?? '0';
+    $('font').value = d.font ?? 'sans';
+    $('titleSize').value = d.titleSize ?? '96';
+    $('subSize').value = d.subSize ?? '34';
+    $('textColor').value = d.textColor ?? '#ffffff';
+    $('stroke').value = d.stroke ?? '8';
+    $('shadowOn').checked = (d.shadowOn ?? true);
+    $('dateOn').checked = (d.dateOn ?? true);
+
+    $('stickersOn').checked = (d.stickersOn ?? true);
+
+    // background image
+    bgDataUrl = d.bgDataUrl || null;
+    if (bgDataUrl){
+      const img = new Image();
+      img.onload = () => { bgImg = img; render(); };
+      img.src = bgDataUrl;
+      bgImg = img;
+    } else {
+      bgImg = null;
+    }
+
+    // stickers restore
+    stickers = [];
+    const list = Array.isArray(d.stickers) ? d.stickers : [];
+    for (const s of list){
+      const item = {
+        type: s.type,
+        value: s.value || null,
+        dataUrl: s.dataUrl || null,
+        img: null,
+        xRel: s.xRel ?? 0.5,
+        yRel: s.yRel ?? 0.55,
+        sizeRel: s.sizeRel ?? 0.14,
+        rotDeg: s.rotDeg ?? 0,
+        aspect: s.aspect ?? 1
+      };
+      if (item.type === 'image' && item.dataUrl){
+        const im = new Image();
+        im.onload = () => { item.img = im; render(); };
+        im.src = item.dataUrl;
+        item.img = im;
+      }
+      stickers.push(item);
+    }
+    selectedSticker = stickers.length ? 0 : -1;
+    syncStickerUI();
+  }
+
+  function loadDraft(){
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw){ render(); return; }
+    try{
+      const d = JSON.parse(raw);
+      applyDraft(d);
+      setStatus('已載入上次草稿', 'ok');
+      toast("已載入上次草稿 ✅");
+      render();
+    }catch(e){
+      render();
+    }
+  }
+
+  // ---------- Canvas sizing ----------
+  function parseSize(){
+    const [w,h] = ($('size').value || '1080x1080').split('x').map(n => parseInt(n,10));
+    return {w: w||1080, h: h||1080};
+  }
+  function setCanvas(){
+    const {w,h} = parseSize();
+    cv.width = w;
+    cv.height = h;
+    liveInfo.textContent = `預覽：${w}×${h}`;
+  }
+
+  // ---------- Drawing helpers ----------
+  function fitCover(img, x, y, w, h){
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const ir = iw/ih, r = w/h;
+    let dw=w, dh=h, dx=x, dy=y;
+    if (ir > r) { dh = h; dw = h*ir; dx = x - (dw-w)/2; }
+    else { dw = w; dh = w/ir; dy = y - (dh-h)/2; }
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function drawPreset(preset, w, h){
+    const g = (stops) => {
+      const grd = ctx.createLinearGradient(0,0,0,h);
+      for (const [p,c] of stops) grd.addColorStop(p,c);
+      ctx.fillStyle = grd;
+      ctx.fillRect(0,0,w,h);
+    };
+
+    if (preset === 'sunrise1'){
+      g([[0,'#ffd1a6'],[0.45,'#ff7fb1'],[1,'#3a2d8f']]);
+    } else if (preset === 'sunrise2'){
+      g([[0,'#ffe7b8'],[0.55,'#ff9bb5'],[1,'#3b3b9a']]);
+    } else if (preset === 'sunrise3'){
+      g([[0,'#fff2cc'],[0.55,'#ffcc66'],[1,'#5c3b1e']]);
+    } else if (preset === 'calm1'){
+      g([[0,'#d7f1ff'],[0.6,'#9fb7ff'],[1,'#2a2f57']]);
+    } else if (preset === 'matcha'){
+      g([[0,'#e7ffd8'],[0.55,'#9be7c0'],[1,'#2a4a3b']]);
+    } else if (preset === 'night2day'){
+      g([[0,'#0b0e14'],[0.4,'#2a2f57'],[0.8,'#ff9bb5'],[1,'#fff2cc']]);
+    } else {
+      ctx.fillStyle = '#1a1f2e';
+      ctx.fillRect(0,0,w,h);
+    }
+
+    // 柔和太陽光暈
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    for (let i=0;i<7;i++){
+      ctx.beginPath();
+      const r = Math.min(w,h) * (0.15 + i*0.05);
+      ctx.arc(w*0.25, h*0.22, r, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSoftTint(w,h, strength01){
+    ctx.save();
+    ctx.globalAlpha = 0.12 + strength01 * 0.50;
+    const grd = ctx.createLinearGradient(0,0,w,h);
+    grd.addColorStop(0,'#ffffff');
+    grd.addColorStop(0.5,'#ffd1dc');
+    grd.addColorStop(1,'#cfe0ff');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  }
+
+  function drawVignette(w,h, strength01){
+    ctx.save();
+    const cx = w/2, cy = h/2;
+    const r0 = Math.min(w,h)*0.40;
+    const r1 = Math.min(w,h)*0.78;
+    const grd = ctx.createRadialGradient(cx,cy,r0, cx,cy,r1);
+    grd.addColorStop(0,'rgba(0,0,0,0)');
+    grd.addColorStop(1,`rgba(0,0,0,${0.20 + strength01*0.55})`);
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,w,h);
+    ctx.restore();
+  }
+
+  function rngFromSeed(seed){
+    let x = seed | 0;
+    return function(){
+      x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+      return ((x >>> 0) / 4294967296);
+    }
+  }
+
+  function drawDecor(w,h){
+    if (!$('decorOn').checked) return;
+    const r = rngFromSeed(decorSeed);
+    ctx.save();
+
+    // light bokeh
+    ctx.globalAlpha = 0.22;
+    const count = Math.round((w*h)/320000);
+    for (let i=0;i<count;i++){
+      const x = r()*w;
+      const y = r()*h;
+      const rr = 6 + r()*22;
+      const g = ctx.createRadialGradient(x,y,0,x,y,rr);
+      g.addColorStop(0,'rgba(255,255,255,.95)');
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x,y,rr,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    // tiny stars
+    ctx.globalAlpha = 0.22;
+    for (let i=0;i<10;i++){
+      const x = r()*w;
+      const y = r()*h;
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath();
+      ctx.arc(x,y,1.6 + r()*2.0,0,Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 0.10;
+      ctx.fillRect(x-18, y-1, 36, 2);
+      ctx.fillRect(x-1, y-18, 2, 36);
+      ctx.globalAlpha = 0.22;
+    }
+
+    ctx.restore();
+  }
+
+  function wrapText(text, maxWidth, font){
+    ctx.font = font;
+    const lines = [];
+    let line = '';
+    for (const ch of text){
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line){
+        lines.push(line);
+        line = ch;
+      } else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawTextBlock(w,h){
+    const title = ($('title').value || '早安 ☀️').trim();
+    const subtitle = ($('subtitle').value || '（在左側輸入祝福文字）').trim();
+    const footer = ($('footer').value || '').trim();
+    const emojiText = ($('emojiText').value || '').trim();
+
+    const layout = $('layout').value;
+    const yOffset = parseInt($('yOffset').value||'0',10);
+    const color = $('textColor').value || '#ffffff';
+
+    const fontSel = $('font').value;
+    const titleSize = parseInt($('titleSize').value||'96',10);
+    const subSize = parseInt($('subSize').value||'34',10);
+    const strokeW = parseInt($('stroke').value||'8',10);
+    const shadowOn = $('shadowOn').checked;
+    const dateOn = $('dateOn').checked;
+
+    const mainFamily =
+      fontSel === 'serif' ? '"Noto Serif TC", serif' :
+      fontSel === 'system' ? 'system-ui, -apple-system, Segoe UI, Roboto, Arial' :
+      '"Noto Sans TC", sans-serif';
+
+    const subFamily =
+      fontSel === 'serif' ? '"Noto Serif TC", serif' :
+      fontSel === 'system' ? 'system-ui, -apple-system, Segoe UI, Roboto, Arial' :
+      '"Noto Sans TC", sans-serif';
+
+    const fontMain = `800 ${titleSize}px ${mainFamily}`;
+    const fontSub  = `600 ${subSize}px ${subFamily}`;
+
+    const pad = Math.round(Math.min(w,h)*0.07);
+    const maxW = w - pad*2;
+
+    let baseY;
+    if (layout === 'top') baseY = pad + 30;
+    else if (layout === 'bottom') baseY = h - pad - 320;
+    else baseY = h * 0.42;
+    baseY += yOffset;
+
+    // 背後 readability panel
+    const boxW = Math.min(maxW, Math.round(w*0.92));
+    const boxH = 420;
+    const boxX = (w - boxW)/2;
+    const boxY = baseY - 40;
+
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = '#000000';
+    roundRect(boxX, boxY, boxW, boxH, 28);
+    ctx.fill();
+    ctx.restore();
+
+    // text effects
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = color;
+
+    if (shadowOn){
+      ctx.shadowColor = 'rgba(0,0,0,.45)';
+      ctx.shadowBlur = Math.max(10, Math.round(Math.min(w,h)*0.012));
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = Math.max(3, Math.round(Math.min(w,h)*0.004));
+    } else {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    }
+
+    // date string
+    let y = baseY;
+    if (dateOn){
+      const d = new Date();
+      const yy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const dd = String(d.getDate()).padStart(2,'0');
+      const wk = ['日','一','二','三','四','五','六'][d.getDay()];
+      const dateStr = `${yy}.${mm}.${dd}（${wk}）`;
+      const f = `700 ${Math.round(Math.min(w,h)*0.032)}px "Noto Sans TC"`;
+      ctx.font = f;
+      if (strokeW>0){
+        ctx.lineWidth = Math.max(1, strokeW*0.55);
+        ctx.strokeStyle = 'rgba(0,0,0,.58)';
+        ctx.strokeText(dateStr, w/2, y);
+      }
+      ctx.fillText(dateStr, w/2, y);
+      y += Math.round(Math.min(w,h)*0.060);
+    }
+
+    // title
+    ctx.font = fontMain;
+    if (strokeW>0){
+      ctx.lineWidth = strokeW;
+      ctx.strokeStyle = 'rgba(0,0,0,.62)';
+      ctx.strokeText(title, w/2, y);
+    }
+    ctx.fillText(title, w/2, y);
+    y += Math.round(titleSize * 1.10);
+
+    // emojiText line
+    if (emojiText){
+      ctx.save();
+      ctx.shadowColor = 'transparent';
+      ctx.globalAlpha = 0.95;
+      ctx.font = `800 ${Math.round(Math.min(w,h)*0.060)}px "Noto Sans TC"`;
+      ctx.fillText(emojiText, w/2, y - 4);
+      ctx.restore();
+      y += Math.round(Math.min(w,h)*0.070);
+    }
+
+    // subtitle wrap
+    const lines = wrapText(subtitle, maxW, fontSub);
+    ctx.font = fontSub;
+
+    if (strokeW>0){
+      ctx.lineWidth = Math.max(1, strokeW*0.70);
+      ctx.strokeStyle = 'rgba(0,0,0,.58)';
+    }
+
+    const lineH = Math.round(subSize * 1.45);
+    for (let i=0;i<lines.length;i++){
+      const ly = y + i*lineH;
+      if (strokeW>0) ctx.strokeText(lines[i], w/2, ly);
+      ctx.fillText(lines[i], w/2, ly);
+      if (i >= 4) break;
+    }
+    y += Math.min(lines.length, 5)*lineH + 10;
+
+    // footer
+    if (footer){
+      ctx.save();
+      ctx.shadowColor = 'transparent';
+      ctx.globalAlpha = 0.92;
+      ctx.font = `700 ${Math.round(Math.min(w,h)*0.030)}px "Noto Sans TC"`;
+      if (strokeW>0){
+        ctx.lineWidth = Math.max(1, strokeW*0.55);
+        ctx.strokeStyle = 'rgba(0,0,0,.55)';
+        ctx.strokeText(footer, w/2, y);
+      }
+      ctx.fillText(footer, w/2, y);
+      ctx.restore();
+    }
+
+    // reset shadow
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+  }
+
+  function roundRect(x,y,w,h,r){
+    r = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  // ---------- Stickers ----------
+  function syncStickerUI(){
+    const hint = $('stickerHint');
+    const sizeEl = $('stickerSize');
+    const rotEl = $('stickerRot');
+
+    if (selectedSticker < 0 || !stickers[selectedSticker]){
+      hint.textContent = '目前未選取貼紙（點貼紙或點圖上的貼紙）';
+      sizeEl.value = 14;
+      rotEl.value = 0;
+      return;
+    }
+    const s = stickers[selectedSticker];
+    hint.textContent = `已選取：${s.type === 'emoji' ? (s.value||'貼紙') : '圖片貼紙'}（拖曳移動）`;
+    sizeEl.value = Math.round((s.sizeRel||0.14) * 100);
+    rotEl.value = Math.round(s.rotDeg || 0);
+  }
+
+  function addEmojiSticker(ch){
+    stickers.push({
+      type:'emoji',
+      value: ch,
+      dataUrl: null,
+      img: null,
+      xRel: 0.5,
+      yRel: 0.58,
+      sizeRel: 0.14,
+      rotDeg: 0,
+      aspect: 1
+    });
+    selectedSticker = stickers.length - 1;
+    syncStickerUI();
+    render(); markDirty();
+  }
+
+  function addImageSticker(dataUrl){
+    const item = {
+      type:'image',
+      value: null,
+      dataUrl,
+      img: null,
+      xRel: 0.5,
+      yRel: 0.58,
+      sizeRel: 0.20,
+      rotDeg: 0,
+      aspect: 1
+    };
+    const im = new Image();
+    im.onload = () => {
+      item.img = im;
+      item.aspect = (im.naturalWidth || im.width) / (im.naturalHeight || im.height);
+      render();
+    };
+    im.src = dataUrl;
+    item.img = im;
+
+    stickers.push(item);
+    selectedSticker = stickers.length - 1;
+    syncStickerUI();
+    render(); markDirty();
+  }
+
+  function drawStickers(w,h){
+    if (!$('stickersOn').checked) return;
+
+    const minDim = Math.min(w,h);
+    for (let i=0;i<stickers.length;i++){
+      const s = stickers[i];
+      const x = s.xRel * w;
+      const y = s.yRel * h;
+      const size = (s.sizeRel || 0.14) * minDim;
+      const rot = (s.rotDeg || 0) * Math.PI/180;
+
+      // sticker bounds (for selection drawing)
+      let halfW = size*0.58;
+      let halfH = size*0.58;
+
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(rot);
+
+      if (s.type === 'emoji'){
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${Math.round(size)}px "Noto Sans TC"`;
+        ctx.lineWidth = Math.max(3, size*0.10);
+        ctx.strokeStyle = 'rgba(0,0,0,.30)';
+        ctx.strokeText(s.value || "✨", 0, 0);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(s.value || "✨", 0, 0);
+      } else if (s.type === 'image'){
+        if (s.img && s.img.complete){
+          const aspect = s.aspect || 1;
+          let dw = size;
+          let dh = size;
+          if (aspect > 1){ dh = size / aspect; }
+          else { dw = size * aspect; }
+          halfW = Math.max(halfW, dw/2);
+          halfH = Math.max(halfH, dh/2);
+          ctx.drawImage(s.img, -dw/2, -dh/2, dw, dh);
+        } else {
+          // placeholder
+          ctx.fillStyle = 'rgba(255,255,255,.65)';
+          ctx.fillRect(-size/2, -size/2, size, size);
+        }
+      }
+
+      // selection box
+      if (i === selectedSticker){
+        ctx.save();
+        ctx.rotate(0);
+        ctx.strokeStyle = 'rgba(255,255,255,.75)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8,6]);
+        ctx.strokeRect(-halfW-10, -halfH-10, (halfW+10)*2, (halfH+10)*2);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function hitTestSticker(px, py){
+    const w = cv.width, h = cv.height;
+    const minDim = Math.min(w,h);
+
+    for (let i=stickers.length-1;i>=0;i--){
+      const s = stickers[i];
+      const x = s.xRel * w;
+      const y = s.yRel * h;
+      const size = (s.sizeRel || 0.14) * minDim;
+      const rot = (s.rotDeg || 0) * Math.PI/180;
+
+      // approximate sticker box (consider image aspect)
+      let halfW = size*0.58;
+      let halfH = size*0.58;
+      if (s.type === 'image'){
+        const aspect = s.aspect || 1;
+        let dw = size, dh = size;
+        if (aspect > 1) dh = size/aspect; else dw = size*aspect;
+        halfW = Math.max(halfW, dw/2);
+        halfH = Math.max(halfH, dh/2);
+      }
+
+      // rotate point into local coords
+      const dx = px - x;
+      const dy = py - y;
+      const cos = Math.cos(-rot);
+      const sin = Math.sin(-rot);
+      const lx = dx*cos - dy*sin;
+      const ly = dx*sin + dy*cos;
+
+      if (Math.abs(lx) <= halfW+12 && Math.abs(ly) <= halfH+12){
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  // ---------- Render ----------
+  function render(){
+    setCanvas();
+    const w = cv.width, h = cv.height;
+
+    // base preset
+    drawPreset($('bgPreset').value, w, h);
+
+    // photo overlay
+    if (bgImg){
+      ctx.save();
+      ctx.globalAlpha = 0.96;
+      fitCover(bgImg, 0, 0, w, h);
+      ctx.restore();
+    }
+
+    // soft tint
+    if ($('bgTintOn').checked){
+      const s = parseInt($('bgTint').value||'38',10)/100;
+      drawSoftTint(w,h,s);
+    }
+
+    // vignette
+    if ($('vignetteOn').checked){
+      const v = parseInt($('vignette').value||'35',10)/100;
+      drawVignette(w,h,v);
+    }
+
+    // decor
+    drawDecor(w,h);
+
+    // stickers
+    drawStickers(w,h);
+
+    // text
+    drawTextBlock(w,h);
+  }
+
+  // ---------- Download / Export ----------
+  function downloadPng(){
+    const a = document.createElement('a');
+    const d = new Date();
+    const name = `goodmorning_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.png`;
+    a.download = name;
+    a.href = cv.toDataURL('image/png');
+    a.click();
+    toast("已下載 PNG ✅");
+  }
+
+  function exportJSON(){
+    const data = JSON.stringify(getDraft(), null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'goodmorning_settings.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("已匯出 JSON ✅");
+  }
+
+  async function importJSON(){
+    const pick = document.createElement('input');
+    pick.type = 'file';
+    pick.accept = 'application/json';
+    pick.onchange = async () => {
+      const f = pick.files && pick.files[0];
+      if (!f) return;
+      const txt = await f.text();
+      try{
+        const d = JSON.parse(txt);
+        applyDraft(d);
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(getDraft()));
+        setStatus('已匯入並儲存草稿', 'ok');
+        toast("已匯入 JSON ✅");
+        render();
+      }catch(e){
+        toast("匯入失敗：JSON 格式不正確");
+      }
+    };
+    pick.click();
+  }
+
+  // ---------- Setup sticker buttons ----------
+  const grid = $('stickerGrid');
+  grid.innerHTML = '';
+  STICKER_PRESETS.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'stickerBtn';
+    b.type = 'button';
+    b.textContent = ch;
+    b.addEventListener('click', () => addEmojiSticker(ch));
+    grid.appendChild(b);
+  });
+
+  // ---------- Events ----------
+  const fields = [
+    'size','bgPreset','bgTintOn','bgTint','vignetteOn','vignette','decorOn',
+    'title','subtitle','footer','emojiText','layout','yOffset','font','titleSize','subSize',
+    'textColor','stroke','shadowOn','dateOn','stickersOn'
+  ];
+  fields.forEach(id => {
+    const el = $(id);
+    el.addEventListener('input', () => { render(); markDirty(); });
+    el.addEventListener('change', () => { render(); markDirty(); });
+  });
+
+  $('bgUpload').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f){ bgImg=null; bgDataUrl=null; render(); markDirty(); return; }
+    if (f.size > 2.7 * 1024 * 1024){
+      toast("提醒：照片偏大，草稿可能存不下（仍可下載 PNG）");
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      bgDataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => { bgImg = img; render(); markDirty(); };
+      img.src = bgDataUrl;
+    };
+    reader.readAsDataURL(f);
+  });
+
+  $('stickerUpload').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 2.7 * 1024 * 1024){
+      toast("提醒：貼紙圖片偏大，草稿可能存不下（仍可下載 PNG）");
+    }
+    const reader = new FileReader();
+    reader.onload = () => addImageSticker(reader.result);
+    reader.readAsDataURL(f);
+  });
+
+  $('stickerSize').addEventListener('input', () => {
+    if (selectedSticker < 0) return;
+    const v = parseInt($('stickerSize').value,10); // 3..40
+    stickers[selectedSticker].sizeRel = v / 100;
+    render(); markDirty();
+  });
+  $('stickerRot').addEventListener('input', () => {
+    if (selectedSticker < 0) return;
+    stickers[selectedSticker].rotDeg = parseInt($('stickerRot').value,10);
+    render(); markDirty();
+  });
+
+  $('deleteSticker').addEventListener('click', () => {
+    if (selectedSticker < 0) return;
+    stickers.splice(selectedSticker, 1);
+    selectedSticker = Math.min(selectedSticker, stickers.length-1);
+    if (stickers.length === 0) selectedSticker = -1;
+    syncStickerUI();
+    render(); markDirty();
+    toast("已刪除貼紙");
+  });
+
+  $('bringForward').addEventListener('click', () => {
+    if (selectedSticker < 0) return;
+    const i = selectedSticker;
+    if (i >= stickers.length-1) return;
+    const tmp = stickers[i]; stickers[i] = stickers[i+1]; stickers[i+1] = tmp;
+    selectedSticker = i+1;
+    syncStickerUI();
+    render(); markDirty();
+  });
+
+  $('duplicateSticker').addEventListener('click', () => {
+    if (selectedSticker < 0) return;
+    const s = stickers[selectedSticker];
+    const copy = {...s};
+    copy.xRel = Math.min(0.98, (s.xRel + 0.03));
+    copy.yRel = Math.min(0.98, (s.yRel + 0.03));
+    stickers.push(copy);
+    selectedSticker = stickers.length - 1;
+    syncStickerUI();
+    render(); markDirty();
+    toast("已複製貼紙");
+  });
+
+  $('clearStickers').addEventListener('click', () => {
+    stickers = [];
+    selectedSticker = -1;
+    syncStickerUI();
+    render(); markDirty();
+    toast("已清空貼紙");
+  });
+
+  $('rerollDecor').addEventListener('click', () => {
+    decorSeed = Math.floor(Math.random()*1e9);
+    render(); markDirty();
+    toast("已重抽光點");
+  });
+
+  $('randomQuote').addEventListener('click', () => {
+    $('subtitle').value = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+    render(); markDirty();
+    toast("已換一句祝福");
+  });
+
+  $('downloadBtn').addEventListener('click', downloadPng);
+  $('quickDownload').addEventListener('click', downloadPng);
+
+  $('exportBtn').addEventListener('click', exportJSON);
+  $('importBtn').addEventListener('click', importJSON);
+
+  function resetAll(){
+    $('size').value = '1080x1080';
+    $('bgPreset').value = 'sunrise1';
+    $('bgTintOn').checked = true;
+    $('bgTint').value = '38';
+    $('vignetteOn').checked = true;
+    $('vignette').value = '35';
+    $('decorOn').checked = true;
+    decorSeed = Math.floor(Math.random()*1e9);
+
+    $('title').value = '早安 ☀️';
+    $('subtitle').value = '願你今天順利、心情像陽光一樣亮。';
+    $('footer').value = '— dingo99988';
+    $('emojiText').value = '🌼✨☕';
+    $('layout').value = 'center';
+    $('yOffset').value = '0';
+    $('font').value = 'sans';
+    $('titleSize').value = '96';
+    $('subSize').value = '34';
+    $('textColor').value = '#ffffff';
+    $('stroke').value = '8';
+    $('shadowOn').checked = true;
+    $('dateOn').checked = true;
+
+    $('stickersOn').checked = true;
+    stickers = [];
+    selectedSticker = -1;
+    syncStickerUI();
+
+    $('bgUpload').value = '';
+    bgImg = null;
+    bgDataUrl = null;
+
+    localStorage.removeItem(DRAFT_KEY);
+    setStatus('已重設（草稿刪除）', 'ok');
+    render();
+    toast("已全部重設");
+  }
+
+  $('resetAll').addEventListener('click', () => {
+    if (confirm('確定要全部重設嗎？（包含草稿）')) resetAll();
+  });
+  $('quickClear').addEventListener('click', () => {
+    if (confirm('確定要清空嗎？（包含草稿）')) resetAll();
+  });
+
+  // Canvas drag/select stickers
+  cv.addEventListener('pointerdown', (e) => {
+    const rect = cv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (cv.width / rect.width);
+    const py = (e.clientY - rect.top) * (cv.height / rect.height);
+
+    const hit = ($('stickersOn').checked) ? hitTestSticker(px, py) : -1;
+    if (hit >= 0){
+      selectedSticker = hit;
+      const s = stickers[selectedSticker];
+      const sx = s.xRel * cv.width;
+      const sy = s.yRel * cv.height;
+      dragOffset.dx = px - sx;
+      dragOffset.dy = py - sy;
+      draggingSticker = true;
+      cv.setPointerCapture(e.pointerId);
+      syncStickerUI();
+      render(); markDirty();
+    } else {
+      selectedSticker = -1;
+      draggingSticker = false;
+      syncStickerUI();
+      render();
+    }
+  });
+
+  cv.addEventListener('pointermove', (e) => {
+    if (!draggingSticker || selectedSticker < 0) return;
+    const rect = cv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (cv.width / rect.width);
+    const py = (e.clientY - rect.top) * (cv.height / rect.height);
+
+    const s = stickers[selectedSticker];
+    const nx = px - dragOffset.dx;
+    const ny = py - dragOffset.dy;
+
+    s.xRel = Math.max(0.02, Math.min(0.98, nx / cv.width));
+    s.yRel = Math.max(0.02, Math.min(0.98, ny / cv.height));
+    render(); markDirty();
+  });
+
+  cv.addEventListener('pointerup', () => { draggingSticker = false; });
+  cv.addEventListener('pointercancel', () => { draggingSticker = false; });
+
+  // sticker hint init
+  function initStickerUI(){
+    syncStickerUI();
+  }
+
+  // ---------- Init ----------
+  setStatus('草稿未變更', null);
+  initStickerUI();
+  loadDraft();
+
+  // initial render if no draft
+  if (!localStorage.getItem(DRAFT_KEY)){
+    render();
+  }
+})();
+</script>
+</body>
+</html>
